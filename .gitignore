@@ -1,0 +1,10 @@
+node_modules/
+dist/
+
+# LaTeX auxiliary files
+presentation/*.aux
+presentation/*.log
+presentation/*.nav
+presentation/*.out
+presentation/*.snm
+presentation/*.toc

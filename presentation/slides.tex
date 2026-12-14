@@ -1,0 +1,420 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing}
+
+\usetheme{Madrid}
+\definecolor{mainblue}{RGB}{20,60,120}
+\definecolor{accent}{RGB}{200,80,20}
+\setbeamercolor{structure}{fg=mainblue}
+\setbeamercolor{palette primary}{bg=mainblue,fg=white}
+\setbeamercolor{palette secondary}{bg=mainblue!85,fg=white}
+\setbeamercolor{palette tertiary}{bg=mainblue!70,fg=white}
+\setbeamercolor{title}{fg=mainblue}
+\setbeamerfont{title}{size=\large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.58\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm]{palette secondary}%
+      \usebeamerfont{author in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.42\paperwidth,ht=2.5ex,dp=1.125ex,leftskip=.3cm,rightskip=.3cm plus1fil]{palette primary}%
+      \usebeamerfont{date in head/foot}\insertframenumber
+    \end{beamercolorbox}%
+  }\vskip0pt%
+}
+
+\newcommand{\Einc}{E_{\text{inc}}}
+\newcommand{\Eref}{E_{\text{ref}}}
+
+\title[Гельмгольц в воде и меди]{Распространение электромагнитной волны\\в слое воды и медной мишени\\при лазерном облучении}
+\subtitle{Выпускная квалификационная работа бакалавра}
+\author{ФИО студента}
+\institute{Научный руководитель: ФИО руководителя}
+\date{2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[shrink=8]{Актуальность и цель работы}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \textbf{Объект исследования:} лазерное излучение
+      ($\lambda = 1064$ нм, $I_0 = 12$ ГВт/см$^2$) в системе
+      «вода 3000 нм $\to$ медная мишень».
+
+      \vspace{0.3cm}
+      \textbf{Проблема:} слой воды создаёт интерференцию и жидкостное
+      ограничение, а медь поглощает энергию в тонком скин-слое, что ведёт
+      к нагреву, плавлению, абляции и образованию плазмы.
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Цель}
+        Численно описать распространение ЭМВ в воде и меди, найти
+        распределение поля, глубину скин-слоя и коэффициенты отражения/поглощения.
+      \end{block}
+      \begin{block}{Задачи}
+        \begin{itemize}\small
+          \item постановка задачи Гельмгольца;
+          \item трёхдиагональная схема и метод прогонки;
+          \item разделение поля на падающую и отражённую волны;
+          \item верификация и анализ результатов.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[shrink=8]{Постановка задачи}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.52\textwidth}
+      \centering
+      \begin{tikzpicture}[x=1.05cm,y=1.1cm]
+        \fill[blue!14] (0,0) rectangle (3.0,1.55);
+        \fill[orange!38] (3.0,0) rectangle (4.6,1.55);
+        \draw[thick] (0,0) rectangle (4.6,1.55);
+        \draw[thick] (3.0,0) -- (3.0,1.55);
+        \node at (1.5,1.05) {вода};
+        \node[align=center] at (1.5,0.55) {\small $n_w=1.324$\\[-2pt]\small $d_w=3000$ нм};
+        \node at (3.8,1.05) {медь};
+        \node[align=center] at (3.8,0.55) {\small $\tilde n_{\mathrm{Cu}}$\\[-2pt]\small $0.3+7i$};
+
+        \draw[->,very thick,mainblue] (0.45,1.85) -- (2.55,1.85) node[midway,above] {\small падающая};
+        \draw[<-,very thick,accent] (0.45,2.25) -- (2.55,2.25) node[midway,above] {\small отражённая};
+
+        \draw[->] (0,-0.35) -- (5.2,-0.35) node[right] {$z$, нм};
+        \draw[thick] (0,0) -- (0,-0.45) node[below] {$0$};
+        \draw[thick] (3.0,0) -- (3.0,-0.45) node[below] {$3000$};
+        \draw[thick] (4.6,0) -- (4.6,-0.45) node[below] {$L$};
+        \node[mainblue] at (0,1.78) {\small $E(0)=1$};
+        \node[accent] at (4.55,1.78) {\small $E(L)=0$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      Уравнение Гельмгольца (нормальное падение, $e^{-i\omega t}$):
+      \[
+        \frac{d^2E}{dz^2}+k_0^2\varepsilon(z)E=0,
+      \]
+      \[
+        \varepsilon=\tilde n^2,\quad k_0=\frac{2\pi}{\lambda}.
+      \]
+      \[
+        E(0)=1,\qquad E(L)=0.
+      \]
+      \begin{tabular}{@{}ll@{}}
+        $\lambda$ & $1064$ нм \\
+        $I_0$ & $12$ ГВт/см$^2$ \\
+        вода & $n_w=1.324$, $d_w=3000$ нм \\
+        медь & $\tilde n=0.3+7i$ \\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[shrink=12]{Численная схема и метод прогонки}
+  Сетка $z_j=jh$, $h\approx 0.5$ нм (6602 узла), граница вода/медь --- между узлами.
+  \[
+    \frac{E_{j-1}-2E_j+E_{j+1}}{h^2}+k_0^2\varepsilon_jE_j=0.
+  \]
+  Комплексная трёхдиагональная система $A\mathbf{E}=\mathbf{d}$:
+  \[
+    a_j=\frac{1}{h^2},\qquad
+    b_j=-\frac{2}{h^2}+k_0^2\varepsilon_j,\qquad
+    c_j=\frac{1}{h^2},
+  \]
+  \[
+    A=\begin{pmatrix}
+      b_1 & c_1 & & \\
+      a_2 & b_2 & c_2 & \\
+      & \ddots & \ddots & \ddots\\
+      & & a_{N-1} & b_{N-1}
+    \end{pmatrix},\qquad
+    d_1=-\frac{1}{h^2}E(0),\quad d_{N-1}=0.
+  \]
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \textbf{Метод прогонки (Томас):}
+      \[
+        c'_i=\frac{c_i}{b_i-a_ic'_{i-1}},\qquad
+        d'_i=\frac{d_i-a_id'_{i-1}}{b_i-a_ic'_{i-1}},
+      \]
+      затем обратная подстановка. Сложность $O(N)$.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Реализация:}
+      \begin{itemize}
+        \item TypeScript + библиотека \texttt{complex.js};
+        \item комплексная арифметика на всех этапах;
+        \item контроль невязки и сходимости по сетке.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[shrink=5]{Разделение поля на падающую и отражённую волны}
+  В воде ($n_w$ действительно):
+  \[
+    E(z)=\Einc e^{ik_wz}+\Eref e^{-ik_wz},\qquad k_w=k_0n_w.
+  \]
+  \[
+    E'(z)=ik_w\Einc e^{ik_wz}-ik_w\Eref e^{-ik_wz}.
+  \]
+  При $z=0$ (производная --- по 4-точечной формуле 4-го порядка):
+  \[
+    \Einc(0)=\frac{1}{2}\left(E(0)+\frac{E'(0)}{ik_w}\right),\qquad
+    \Eref(0)=\frac{1}{2}\left(E(0)-\frac{E'(0)}{ik_w}\right).
+  \]
+  Коэффициент отражения на границе вода/медь $z=d_w$:
+  \[
+    r=\frac{\Eref(0)e^{-ik_wd_w}}{\Einc(0)e^{ik_wd_w}},\qquad
+    R=|r|^2,\qquad A=1-R.
+  \]
+  \begin{block}{Контроль}
+    Восстановление $E(z)=\Einc e^{ik_wz}+\Eref e^{-ik_wz}$ во всех узлах воды;
+    сравнение $R$ с формулой Френеля $r=(\tilde n_w-\tilde n_{\mathrm{Cu}})/(\tilde n_w+\tilde n_{\mathrm{Cu}})$.
+  \end{block}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[shrink=8]{Верификация расчёта}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \begin{table}
+        \centering
+        \small
+        \begin{tabular}{@{}p{5.3cm}p{3.0cm}@{}}
+          \toprule
+          Проверка & Результат \\
+          \midrule
+          Прогонка vs плотное решение & ошибка $<10^{-11}$ \\
+          Граничные условия & $E(0)=1$, $E(L)=0$ \\
+          Невязка конечно-разностной схемы & $9.0\cdot10^{-15}$ \\
+          Восстановление $E=\Einc+\Eref$ & $1.5\cdot10^{-5}$ \\
+          $R$ числ. vs аналит. & отн. ошибка $1.7\cdot10^{-6}$ \\
+          Поле в меди vs аналитика & отн. ошибка $1.3\cdot10^{-4}$ \\
+          Сходимость по сетке ($2$ нм vs $1$ нм) & $2.0\cdot10^{-5}$ \\
+          \bottomrule
+        \end{tabular}
+      \end{table}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \begin{block}{Вывод}
+        Схема устойчива и даёт результат, согласующийся с аналитическим
+        решением Френеля; остаток восстановления волн объясняется дисперсией
+        схемы $O(h^2)$.
+      \end{block}
+      \vspace{0.2cm}
+      \small
+      Шаг $h\approx0.5$ нм выбран из условия разрешения скин-слоя меди
+      ($\sim 12$ нм по интенсивности).
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Поле в слое воды: интерференционная картина}
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.88\textwidth,
+      height=0.62\textheight,
+      xmin=0, xmax=3000,
+      ymin=0, ymax=1.1,
+      xlabel={$z$, нм},
+      ylabel={$|E(z)|$},
+      grid=major,
+      grid style={gray!25},
+      legend style={at={(0.5,1.03)}, anchor=south, legend columns=3, font=\small},
+      tick label style={font=\small},
+      label style={font=\small},
+    ]
+      \addplot[very thick, mainblue] table[x=z_nm,y=total_abs] {data/waves_water.dat};
+      \addlegendentry{$|E(z)|$}
+      \addplot[thick, dashed, accent] table[x=z_nm,y=inc_abs] {data/waves_water.dat};
+      \addlegendentry{$|\Einc|$}
+      \addplot[thick, dotted, teal] table[x=z_nm,y=ref_abs] {data/waves_water.dat};
+      \addlegendentry{$|\Eref|$}
+    \end{axis}
+  \end{tikzpicture}
+
+  \vspace{-0.15cm}
+  \small
+  $|\Einc(0)|=0.5055$, $|\Eref(0)|=0.4977$; слой воды толщиной $3000$ нм
+  ($\approx 7.5\,\lambda/n_w$) формирует стоячую волну.
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[shrink=4]{Поле в меди и глубина скин-слоя}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.60\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          width=0.92\columnwidth,
+          height=0.66\textheight,
+          xmin=0, xmax=120,
+          ymode=log,
+          ymin=1e-3, ymax=0.3,
+          xlabel={глубина в меди, нм},
+          ylabel={$|E|$},
+          grid=major,
+          grid style={gray!25},
+          legend style={at={(0.97,0.97)}, anchor=north east, font=\small},
+          tick label style={font=\scriptsize},
+          label style={font=\small},
+        ]
+          \addplot[very thick, mainblue] table[x=depth_nm,y=abs_E] {data/field_metal.dat};
+          \addlegendentry{числ. решение}
+          \addplot[thick, dashed, accent, domain=0:120, samples=80]
+            {0.1863*exp(-x/24.1916)};
+          \addlegendentry{аналитика}
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{block}{Скин-слой}
+        \[
+          \delta_E=\frac{\lambda}{2\pi\kappa}=24.19\ \text{нм},
+        \]
+        \[
+          \delta_I=\frac{\lambda}{4\pi\kappa}=12.10\ \text{нм}.
+        \]
+      \end{block}
+      \vspace{0.2cm}
+      Численная длина затухания $|E|$ в меди:
+      \[
+        24.192\ \text{нм}
+      \]
+      совпадает с $\delta_E$; поле локализовано в приповерхностном слое меди.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Основные результаты расчёта}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Волны в воде}
+        \[
+          \begin{aligned}
+            \Einc(0)&=0.5039-0.0403i,\\
+            |\Einc(0)|&=0.5055,\\
+            \Eref(0)&=0.4961+0.0403i,\\
+            |\Eref(0)|&=0.4977.
+          \end{aligned}
+        \]
+      \end{block}
+      \begin{block}{Отражение и поглощение}
+        \[
+          \begin{aligned}
+            r&=-0.9167-0.3590i,\\
+            R&=0.969233\ \ (\text{аналит. }0.969232),\\
+            A&=1-R=0.030767.
+          \end{aligned}
+        \]
+      \end{block}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Волновые числа}
+        \[
+          k_0=5.905\cdot10^{-3}\ \text{нм}^{-1},
+        \]
+        \[
+          k_w=k_0n_w=7.819\cdot10^{-3}\ \text{нм}^{-1}.
+        \]
+      \end{block}
+      \begin{block}{Физическое следствие}
+        Поглощённая интенсивность:
+        \[
+          I_{\text{abs}}=AI_0\approx 3.7\cdot10^{8}\ \text{Вт/см}^2.
+        \]
+        Энергия выделяется в слое меди толщиной десятки нм.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[shrink=10]{Нагрев, плазма и абляция: дальнейшие этапы}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Тепловая задача}
+        Объёмный источник тепла в меди:
+        \[
+          Q(z)=\frac{\omega\varepsilon_0 n\kappa}{2}\,|E(z)|^2.
+        \]
+        Одномерное уравнение теплопроводности с фазовыми переходами
+        (плавление, испарение), температурозависимые свойства меди.
+      \end{block}
+      \begin{block}{Плазма и экранирование}
+        \[
+          n_c=\frac{\varepsilon_0m_e\omega^2}{e^2}\approx 9.8\cdot10^{26}\ \text{м}^{-3}.
+        \]
+        Порог пробоя, поглощение в плазме, снижение потока к мишени;
+        роль слоя воды как ограничителя.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Что уже готово}
+        \begin{itemize}
+          \item решатель Гельмгольца (TypeScript + \texttt{complex.js});
+          \item метод прогонки и разделение волн;
+          \item верификация по Френелю и сходимости;
+          \item данные и графики для LaTeX.
+        \end{itemize}
+      \end{block}
+      \vspace{0.2cm}
+      \begin{block}{Результат}
+        Распределение $|E(z)|$ и $Q(z)$ служит источником для тепловой и
+        плазменной модели.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Выводы}
+  \begin{itemize}
+    \item Построена конечно-разностная модель уравнения Гельмгольца для
+      слоистой среды «вода 3000 нм --- медь» с граничными условиями
+      $E(0)=1$, $E(L)=0$.
+    \item Комплексная трёхдиагональная система решена методом прогонки;
+      невязка схемы $9\cdot10^{-15}$.
+    \item Поле в воде разделено на падающую и отражённую волны;
+      коэффициент отражения $R=0.969233$ совпадает с формулой Френеля
+      (отн. ошибка $1.7\cdot10^{-6}$).
+    \item Доля поглощения в меди $A=3.08\%$; поле проникает в медь на
+      глубину $\delta_E=24.19$ нм (по амплитуде) и
+      $\delta_I=12.10$ нм (по интенсивности).
+    \item Слой воды формирует интерференционную картину и определяет
+      фазовые соотношения падающей и отражённой волн.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}
+  \centering
+  \vfill
+  {\Huge\color{mainblue} Спасибо за внимание!}\\[0.6cm]
+  {\large Вопросы?}
+  \vfill
+\end{frame}
+
+\end{document}

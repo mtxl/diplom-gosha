@@ -1,0 +1,25 @@
+{
+  "name": "diplom-gosha",
+  "version": "1.0.0",
+  "description": "1D Helmholtz solver for laser wave propagation in water and copper (TypeScript, complex.js)",
+  "type": "module",
+  "scripts": {
+    "sim": "tsx src/index.ts",
+    "plots": "tsx src/export-plot-data.ts",
+    "slides": "cd presentation && pdflatex -interaction=nonstopmode -halt-on-error slides.tex && pdflatex -interaction=nonstopmode -halt-on-error slides.tex",
+    "validate": "tsx src/validate.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "complex.js": "^2.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^5.6.3"
+  }
+}

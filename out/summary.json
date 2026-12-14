@@ -1,0 +1,62 @@
+{
+  "config": {
+    "wavelengthNm": 1064,
+    "intensityWPerCm2": 12000000000,
+    "waterThicknessNm": 3000,
+    "waterIndex": 1.324,
+    "copperIndex": {
+      "re": 0.3,
+      "im": 7
+    },
+    "copperThicknessNm": 300,
+    "gridStepNm": 0.5
+  },
+  "grid": {
+    "hNm": 0.49995833680526625,
+    "nWater": 6000,
+    "N": 6601,
+    "zInterfaceNm": 3000,
+    "copperThicknessActualNm": 300.2249812515624
+  },
+  "physics": {
+    "k0PerNm": 0.005905249348852995,
+    "kWPerNm": 0.007818550137881365,
+    "skinDepthAmplitudeNm": 24.19155134996809,
+    "skinDepthIntensityNm": 12.095775674984045,
+    "numericAmplitudeDecayLengthNm": 24.19197946167607
+  },
+  "numerical": {
+    "maxResidual": 9.000111311634225e-15,
+    "reconstructionError": 0.000014765821484339881
+  },
+  "waves": {
+    "incidentAtLeft": {
+      "re": 0.5039314897322319,
+      "im": -0.040255105091258875,
+      "abs": 0.505536764073252,
+      "argRad": -0.07971283326291034
+    },
+    "reflectedAtLeft": {
+      "re": 0.49606851026776816,
+      "im": 0.040255105091258875,
+      "abs": 0.49769914643807767,
+      "argRad": 0.08097085626111857
+    },
+    "reflectionCoefficient": {
+      "re": -0.9167029439905638,
+      "im": -0.3590110866328743,
+      "abs": 0.9844964437956513,
+      "argRad": -2.768319987507053
+    },
+    "reflectance": 0.969233247846284,
+    "analyticReflectionCoefficient": {
+      "re": -0.9167201679651575,
+      "im": -0.35896479325363084,
+      "abs": 0.9844956013866637,
+      "argRad": -2.768370151816425
+    },
+    "analyticReflectance": 0.9692315891496887,
+    "reflectanceRelativeError": 0.0000017113521823531568,
+    "absorptance": 0.030766752153716048
+  }
+}
